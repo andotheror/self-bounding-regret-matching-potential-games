@@ -10,7 +10,7 @@ We establish the exact identity~, the sharp charge~, and a matching construction
 
 ## Keywords
 
-self-bounding, regret, matching, potential, games, product-simplex, optimization, parameter, free
+regret matching, potential games, no-regret learning, equilibrium computation, product simplex, convergence rates
 
 ## Files
 
