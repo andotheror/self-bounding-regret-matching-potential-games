@@ -1,7 +1,5 @@
 \documentclass{article}
 \usepackage{iclr2027_conference,times}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
 \input{math_commands.tex}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm,booktabs,microtype,graphicx}
 \usepackage[draft]{hyperref}
@@ -24,19 +22,19 @@
 
 \author{\textbf{Pahan Dewasurendra} \\ Johns Hopkins University}
 
-\hypersetup{pdftitle={Self-Bounding Regret Matching+ in Potential Games and Product-Simplex Optimization},pdfauthor={Pahan Dewasurendra},pdfkeywords={self-bounding, regret, matching, potential, games, product-simplex, optimization, parameter, free},pdfsubject={preprint}}
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Regret matching+ (RM+) is parameter free, scale invariant, and central to large game solving, but its only general individual-regret guarantee grows as $\sqrt{T}$. A recent ICLR result used this envelope to prove that RM+ reaches an $\epsilon$-stationary point of a smooth objective over a product of simplices in $O(\epsilon^{-4})$ iterations, or $O(\epsilon^{-8})$ from the standard zero initialization. We give an exact one-step conservation law for RM+. It states that forward utility gain pays for both squared state motion and growth of the regret-state norm. Norm growth is at most $\sqrt{m-1}$ times forward gain for $m$ actions, and the coefficient is sharp. This yields four results for unmodified RM+. Its regret on any utility path is controlled by centered temporal variation. Its regret is uniformly bounded under alternating play in every finite exact potential game, resolving an open question and making squared activation gaps summable. Both certified lazy and ordinary cyclic play attain an $\epsilon^{-2}$ exponent. On any smooth, possibly nonconcave simplex objective, RM+ finds an $\epsilon$-KKT point in $O(\epsilon^{-2})$ iterations. Most broadly, for a smooth objective over an arbitrary product of simplices, cyclic block RM+ attains the same $O(\epsilon^{-2})$ exponent from arbitrary initialization, with an explicit trajectory-dependent constant. The proof controls the finite objective loss caused by low-state blocks and then self-bounds every block state and the total squared path length. Complete proofs cover zero states, sharpness, common-profile stationarity, and robust gain dominance. Oracle-normalized diagnostics compare RM+ with predictive and smooth extra-gradient variants on graphical potential games and dense nonconvex objectives.
+Regret matching+ (RM+) is parameter free, scale invariant, and central to large game solving, but its only general individual-regret guarantee grows as $\sqrt{T}$. A recent ICLR result used this envelope to prove that lazy RM+ reaches an $\epsilon$-stationary point of a smooth objective over a product of simplices in $O(\epsilon^{-4})$ iterations, or $O(\epsilon^{-8})$ from the standard zero initialization. We give an exact one-step conservation law for RM+. It states that forward utility gain pays for both squared state motion and growth of the regret-state norm. Norm growth is at most $\sqrt{m-1}$ times forward gain for $m$ actions, and the coefficient is sharp. This yields four results for unmodified RM+. Its regret on any utility path is controlled by centered temporal variation. Its regret is uniformly bounded under alternating play in every finite exact potential game, with an explicit state bound and summable squared activation gaps. Both certified lazy and ordinary cyclic play attain an $\epsilon^{-2}$ exponent. On any smooth, possibly nonconcave simplex objective, RM+ finds an $\epsilon$-KKT point in $O(\epsilon^{-2})$ iterations. Most broadly, for a smooth objective over an arbitrary product of simplices, RM+ with cyclic, simultaneous or bounded-delay updates attains the same $O(\epsilon^{-2})$ exponent from arbitrary initialization, with an explicit trajectory-dependent constant. The squared logarithmic dependence of the gap budget on the inverse first positive norm is necessary even for two binary blocks initialized at zero. Complete proofs cover zero states, sharpness, common-profile stationarity, and robust gain dominance. Oracle-normalized diagnostics compare RM+ with predictive and smooth extra-gradient variants on graphical potential games and dense nonconvex objectives.
 \end{abstract}
 
 \section{Introduction}
 
 Regret matching is a foundational procedure for online learning and adaptive play~\citep{Hart00:Simple}. Its positive-truncation variant, regret matching+ (RM+), is a basic component of counterfactual regret minimization systems that solve very large imperfect-information games~\citep{Tammelin14:Solving,Zinkevich07:Regret}. RM+ is unusually simple. It keeps a nonnegative regret vector, normalizes it to obtain the next mixed strategy, and introduces no learning-rate parameter. Its scale invariance and practical speed have motivated connections to Blackwell approachability and mirror descent, predictive variants, and stabilization schemes~\citep{Farina21:Faster,Farina23:Regret,Cai25:Last,Zhang25:Scale,Meng26:Faster}.
 
-Beyond two-player zero-sum games, however, even qualitative convergence was unresolved until recently. \citet{Anagnostides26:Convergence} proved that RM+ reaches approximate KKT points for smooth optimization over products of simplices. Their result implies convergence to Nash equilibria in potential games, a question open for two decades~\citep{Marden07:Regret,Kleinberg09:Multiplicative}. The analysis gives an $O(\epsilon^{-4})$ rate when every block is initialized above a prescribed threshold and only $O(\epsilon^{-8})$ from standard zero initialization. Its key denominator is the accumulated regret state. If that state were uniformly bounded, their framework would instead give the canonical $O(\epsilon^{-2})$ rate. They explicitly leave open whether RM+ can incur $\Omega(\sqrt T)$ regret in a potential game. The broader optimization benchmarks of \citet{Tewolde26:Decision} show strong empirical RM+ performance. No proof or superconstant example was known.
+Beyond two-player zero-sum games, however, even qualitative convergence was unresolved until recently. \citet{Anagnostides26:Convergence} proved that lazy RM+ reaches approximate KKT points for smooth optimization over products of simplices. Their result implies convergence to Nash equilibria in potential games, a question open for two decades~\citep{Marden07:Regret,Kleinberg09:Multiplicative}. The analysis gives an $O(\epsilon^{-4})$ rate when every block is initialized above a prescribed threshold and only $O(\epsilon^{-8})$ from standard zero initialization. Its key denominator is the accumulated regret state. If that state were uniformly bounded, their framework would instead give the canonical $O(\epsilon^{-2})$ rate. They explicitly leave open whether RM+ can incur $\Omega(\sqrt T)$ regret in a potential game. The question is whether the update itself limits the growth of the state. The optimization benchmarks of \citet{Tewolde26:Decision} provide a separate empirical motivation for studying RM+.
 
 We prove that constant regret is forced by the RM+ update whenever its forward gains have finite budget. Let $r$ and $r'$ be consecutive nonnegative regret states, let $x$ and $x'$ be their normalizations, and let $u$ be the current utility vector. Define the forward gain $D=\langle x'-x,u\rangle$. Our starting point is the exact identity
 \begin{equation}
@@ -65,13 +63,16 @@ For a smooth objective, the argument is less direct because forward linearized g
 \end{equation}
 where $\Gap$ is the simplex KKT gap. This is an $O(\epsilon^{-2})$ iteration bound for the original parameter-free trajectory.
 
+\paragraph{From games to smooth objectives.}
+In a potential game, changing one mixed strategy changes the potential by exactly the forward gain because the potential is affine in that block. A smooth objective can curve down along the same step. The conservation law still charges growth of the state to forward gain, but we must now pay for the curvature error before summing over updates.
+
 The main obstacle on a product of simplices is that low-state block updates may decrease the objective and erase high-state ascent. We show that this loss is finite. Before a block crosses its threshold, state monotonicity bounds its squared state motion. A trajectory-dependent lower bound $\delta$ on positive state norms converts this into a finite squared strategy-motion budget, hence a finite smoothness loss. The objective range then bounds all high-state gain. The sharp charge closes a simultaneous system of bounds on every block state and on the global squared path. Finally, smoothness transfers each block's activation-time gap to a common cycle endpoint. For cyclic block RM+ on any smooth product-simplex objective,
 \begin{equation}
 \min_{1\le k\le K}\Gap_\Pi(x^k)=O(K^{-1/2}),
 \end{equation}
 with all constants explicit. Thus the $\epsilon$ exponent improves from four to two under prescribed large initialization and from eight to two under zero initialization.
 
-Table~\ref{tab:summary} summarizes the changes. Simultaneous block updates remain outside our general product theorem because their linearized gains need not decompose into sequential objective changes.
+Table~\ref{tab:summary} summarizes the changes. A second analysis covers simultaneous updates and stale gradients and reduces the dependence on small positive state norms to logarithmic.
 
 \begin{table}[t]
 \centering
@@ -93,7 +94,7 @@ Smooth product, zero initialization & $O(\epsilon^{-8})$ cycles & $O_\delta(\eps
 \label{tab:summary}
 \end{table}
 
-\paragraph{Contributions.} We establish the exact identity~\eqref{eq:identity-intro}, the sharp charge~\eqref{eq:charge-intro}, and a matching construction. We derive a variation-adaptive regret theorem for vanilla RM+. We prove constant regret and summable activation gaps in alternating exact potential games, a certified $O(\epsilon^{-2})$ lazy rate, and an $O(\delta^{-2}\epsilon^{-2})$ ordinary cyclic rate. For smooth nonconvex optimization, we prove $O(\epsilon^{-2})$ KKT rates both on one simplex and, through a new low-state loss budget, on arbitrary products under cyclic block updates. The proofs are deterministic and preserve the parameter-free, scale-invariant update.
+\paragraph{Contributions.} We establish the exact identity~\eqref{eq:identity-intro}, the sharp charge~\eqref{eq:charge-intro}, and a matching construction. We derive a variation-adaptive regret theorem for vanilla RM+. We prove constant regret and summable activation gaps in alternating exact potential games, a certified $O(\epsilon^{-2})$ lazy rate, and an $O(\delta^{-2}\epsilon^{-2})$ ordinary cyclic rate. For smooth nonconvex optimization, we prove $O(\epsilon^{-2})$ KKT rates both on one simplex and, through a new low-state loss budget, on arbitrary products under cyclic, simultaneous and bounded-delay block updates. The proofs are deterministic and preserve the parameter-free, scale-invariant update.
 
 \paragraph{Related work.} RM and RM+ arise from Blackwell approachability and can be viewed as FTRL and Euclidean OMD on the positive orthant~\citep{Hart00:Simple,Farina21:Faster}. Predictive RM+ can be unstable, motivating restarted, clipped, smooth, and extra-gradient variants~\citep{Farina23:Regret,Cai25:Last,Meng25:Smooth}. \citet{Zhang25:Scale} obtain constant regret under a weighted Minty condition for their modified extra-gradient IREG-PRM+ algorithm. \citet{Meng26:Faster} modify smooth predictive RM+ through adaptive regret domains. In contrast, our results concern vanilla nonpredictive RM+ and use favorable realized forward gain rather than an RVU inequality. \citet{Dorazio21:Optimistic} give prediction-sensitive Lagrangian-hedging bounds, including a path-length result for an optimistic RM+ variant on a fixed smooth loss. Variation-dependent regret more broadly has a long history in online learning~\citep{Hazan10:Variation,Chiang12:Gradual}. Those results design regularized-leader or modified gradient and multiplicative-weight methods around gradual variation. Our centered temporal-variation result changes neither RM+ nor its feedback.
 
@@ -274,7 +275,7 @@ f(x_{t+1})-f(x_t)
 Summing and using the range of $f$ proves~\eqref{eq:gapsum}. Equation~\eqref{eq:kktrate} follows by averaging.
 \end{proof}
 
-The $\epsilon^{-2}$ dependence matches the classical first-order scale for general smooth nonconvex optimization~\citep{Carmon19:Lower}. It improves the $\epsilon^{-4}$ rate of \citet{Anagnostides26:Convergence} for the identical parameter-free trajectory. Their reduction also shows that Theorem~\ref{thm:smooth} improves simultaneous RM+ in symmetric potential games when all players share the same initialization. We do not extend this corollary to arbitrary simultaneous play.
+The $\epsilon^{-2}$ dependence matches the classical first-order scale for general smooth nonconvex optimization~\citep{Carmon19:Lower}. It improves the $\epsilon^{-4}$ rate of \citet{Anagnostides26:Convergence} for the identical parameter-free trajectory. Their reduction also shows that Theorem~\ref{thm:smooth} improves simultaneous RM+ in symmetric potential games when all players share the same initialization. The general product argument below also treats simultaneous updates without a symmetry assumption.
 
 \subsection{Products of simplices: cyclic block RM+}
 \label{sec:product}
@@ -318,6 +319,36 @@ It remains to certify all blocks at one profile. Immediately after block $i$ upd
 \label{eq:endpointtransfer}
 \end{equation}
 Averaging the squared-path budget proves~\eqref{eq:productrate}. Summability gives convergence. Appendix~\ref{app:product} supplies every step and the origin cases. Unlike earlier product bounds, Theorem~\ref{thm:product} neither uses lazy updates nor prescribes a large initialization. The trajectory-dependent $\delta$ affects constants but not the algorithm or the $\epsilon$ exponent.
+
+\subsection{Simultaneous updates, stale gradients and a logarithmic bound}
+\label{sec:sim}
+We can dispense with the block order and substantially reduce the sensitivity to initialization. At step $t\ge0$ update any subset of blocks in parallel using their components of $\nabla f(x^{s_t})$, where $\max(0,t-d)\le s_t\le t$. Each block centers its received vector at its \emph{current} strategy. Leave all other blocks unchanged and retain the same fallback at zero until the state becomes positive. Let every block be updated at least once in every $b$ successive steps. This includes simultaneous RM+ with $b=1,d=0$ and cyclic updates with $b=n,d=0$. Here $x^t$ indexes steps rather than cycles.
+
+\begin{theorem}[Parallel and delayed product updates]\label{thm:async}
+Use $\delta$ as above on the actual trajectory. Take a positive smoothness upper bound $L$ and put
+\[
+ C=L(d+1/2),\quad U=\Delta_f+C(2n+8\sum_i m_i),\quad
+ J=2U\left(1+\log(1+\sqrt m U/\delta)\right).
+\]
+Define $V=2n+8\sum_i m_i\log(1+\sqrt m J/\delta)$ and $Z=\sum_i(\|r_i^0\|_2+\sqrt m J)^2$. The total forward gain over all updates is at most $J$. The squared strategy movements sum to at most $V$, and
+\[
+ \sum_{t\ge0}\Gap_\Pi(x^t)^2\le 2nb Z+4n^2 L^2(b+d)^2 V .
+\]
+For simultaneous fresh updates the right side can be replaced by $nZ$.
+\end{theorem}
+
+In particular the gap converges to zero and the minimum gap over $K$ steps is $O_\delta(K^{-1/2})$. With other parameters fixed the coefficient grows at most logarithmically in $1/\delta$. The key is to divide squared state increments by the \emph{new} squared norm. The resulting sum costs only a log ratio. Smoothness then bounds forward gain by a constant plus a logarithm of that same gain. Appendix~\ref{app:async} gives the argument. For zero initialization the first positive norms are still trajectory dependent.
+
+
+\begin{theorem}[Sharp initialization dependence]\label{thm:clock}
+For every sufficiently large integer $k$ there is a smooth objective on $\Delta_2\times\Delta_2$ with range and gradient Lipschitz constant bounded by absolute constants such that simultaneous RM+ from zero with uniform fallback has $\delta=e^{-10k}$ and
+\[
+ \Gap_\Pi(x^t)\ge 1/3\qquad (0\le t<c k^2)
+\]
+for an absolute $c>0$. The same holds at cycle starts for ordinary cyclic RM+, allowing a different objective.
+\end{theorem}
+
+Thus the squared logarithm in the gap budget of Theorem~\ref{thm:async} is necessary even at fixed accuracy. The example uses a small gradient to move one block between regions where the preferred action of the other block reverses. It concerns ordinary updates. An accuracy-dependent lazy rule can skip the small gradients responsible for the reversals. Appendix~\ref{app:clock} gives the construction.
 
 \section{Constant regret and fast Nash convergence in potential games}
 \label{sec:potential}
@@ -418,7 +449,7 @@ The $\delta$ dependence comes only from converting state motion into strategy mo
 \section{Empirical diagnostics}
 \label{sec:experiments}
 
-Figure~\ref{fig:diagnostics} tests the bounded-state mechanism and compares with adjacent algorithms. All panels use 16 fixed-seed instances. The first repeats the direct theorem diagnostic on random three-player, six-action identical-interest games. The middle uses 12-player, eight-action graphical exact-potential games with random unary and pairwise factors on average-degree-four graphs. The last uses dense 48-action smooth nonconvex objectives with quadratic and trigonometric interactions. We compare parameter-free RM+ with predictive RM+ (PRM+)~\citep{Farina21:Faster}, smooth extra-gradient RM+ (SExRM+)~\citep{Farina23:Regret}, and projected gradient ascent (PGA). SExRM+ receives the best final-gap fixed step from a three-point grid for each instance, and PGA receives $1/L$. Horizontal axes count utility-vector or gradient evaluations, so SExRM+'s two oracle calls per update are charged. Curves are medians, bands cover the 10th to 90th percentiles, and the displayed metric is the best gap so far. PRM+ is fastest on the graphical games, while RM+ is fastest on the dense simplex objectives and remains competitive with the tuned methods. These diagnostics illustrate, but do not prove, that the self-bounded unmodified trajectory remains practically relevant. Appendix~\ref{app:numerics} gives the generators and tuning protocol.
+Figure~\ref{fig:diagnostics} tests the bounded-state mechanism and compares with adjacent algorithms. All panels use 16 fixed-seed instances. The first repeats the direct theorem diagnostic on random three-player, six-action identical-interest games. The middle uses 12-player, eight-action graphical exact-potential games with random unary and pairwise factors on average-degree-four graphs. The last uses dense 48-action smooth nonconvex objectives with quadratic and trigonometric interactions. We compare parameter-free RM+ with predictive RM+ (PRM+)~\citep{Farina21:Faster}, smooth extra-gradient RM+ (SExRM+)~\citep{Farina23:Regret}, and projected gradient ascent (PGA). SExRM+ receives the best final-gap fixed step from a three-point grid for each instance, and PGA receives $1/L$. Horizontal axes count utility-vector or gradient evaluations, so SExRM+'s two oracle calls per update are charged. Curves are medians, bands cover the 10th to 90th percentiles, and the displayed metric is the best gap so far. PRM+ leads on the graphical games. On the dense simplex objectives the RM+ and projected gradient curves are close, despite RM+ requiring no step-size choice. These diagnostics illustrate, but do not prove, that the self-bounded unmodified trajectory remains practically relevant. Appendix~\ref{app:numerics} gives the generators and tuning protocol.
 
 \begin{figure}[h]
 \centering
@@ -431,11 +462,16 @@ Figure~\ref{fig:diagnostics} tests the bounded-state mechanism and compares with
 
 The conservation law explains why the adversarial regret envelope can be loose on endogenous paths. Forward gain both measures normalized-strategy improvement and finances unnormalized-state growth. A bounded objective therefore supplies an implicit lower bound on RM+'s effective learning rate.
 
-The product theorem requires cyclic updates because simultaneous gains need not decompose into objective changes. Its constant depends on the smallest first-positive state norm $\delta$, which can be arbitrarily small, although the one-simplex theorem is $\delta$-free. RM without per-round truncation also lacks the orthant identity. These boundaries agree with known instability outside potential structure~\citep{Farina23:Regret,Cai25:Last,Anagnostides26:Convergence}.
+\paragraph{Update order and related convergence results.}
+In finite exact potential games, \citet[Lemma 2]{lin2026potential} bound the positive score norms under both alternating and simultaneous updates. For RM+ this also implies bounded regret. They establish convergence to a single equilibrium under alternation and summability of squared Nash gaps for simultaneous RM+ from zero initial regrets with full expected payoffs. Our alternating bound makes the dependence on the potential range explicit through the sharp $\sqrt{m_i-1}$ charge. We use the same charge on general smooth product-simplex objectives, where even a unilateral update can decrease the objective.
+
+The two-block construction in Theorem~\ref{thm:clock} separates the product result from the one-simplex case. Even a bound at fixed accuracy that depends only on the number and sizes of the blocks, the gradient Lipschitz constant and the objective range would fail for ordinary updates from zero. The distinction is also relevant when comparing with lazy updates: a small signal can change an ordinary block's strategy on every iteration while a different block maintains a large stationarity gap.
+
+Theorem~\ref{thm:async} uses joint smoothness, allowing simultaneous updates without decomposing the objective change into unilateral changes. Its constant depends on the smallest first-positive state norm $\delta$, which can be arbitrarily small, although the one-simplex theorem is $\delta$-free. RM without per-round truncation also lacks the orthant identity. These boundaries agree with known instability outside potential structure~\citep{Farina23:Regret,Cai25:Last,Anagnostides26:Convergence}.
 
 Appendix~\ref{app:robust} extends the charge to approximate potentials and perturbed ascent paths. Stochastic and bandit feedback remain open for RM+ because noise can make realized forward charge signed. Calibrated stochastic Frank--Wolfe methods provide complementary equilibrium and regret guarantees under bandit feedback~\citep{Dong24:Markov}.
 
-\paragraph{Reproducibility statement.} The appendix proves all edge cases. The supplement contains fixed-seed experiments and independent audits of the identity, sharpness, smooth ascent, and product proof. Appendix~\ref{app:numerics} records protocols and tolerances.
+\paragraph{Reproducibility statement.} The appendix proves all edge cases. The supplement contains fixed-seed experiments and independent audits of the identity, sharpness, smooth ascent, and cyclic product proof. Appendix~\ref{app:numerics} records protocols and tolerances.
 
 \bibliography{references}
 \bibliographystyle{iclr2027_conference}
@@ -563,10 +599,10 @@ We finally transfer activation gaps to a cycle endpoint. Let $z_{i,k}$ and $y_{i
 =\gamma_{i,k}-D_{i,k}\le\|q_{i,k}\|_2.
 \label{eq:postgap}
 \end{equation}
-For fixed $p\in\Delta_{m_i}$, the function $u\mapsto\max_a u[a]-\langle p,u\rangle$ is $\sqrt2$-Lipschitz in Euclidean norm because $\|e_a-p\|_2\le\sqrt2$. Block $i$ does not move again before the endpoint $x^k$. By~\eqref{eq:productnormalization} and the disjointness of block coordinates,
+For fixed $p\in\Delta_{m_i}$, the function $u\mapsto\max_a u[a]-\langle p,u\rangle$ is $\sqrt2$-Lipschitz in Euclidean norm because $\|e_a-p\|_2\le\sqrt2$. Block $i$ does not move again before the endpoint $x^k$, so $(x^k)_i=(y_{i,k})_i$. The gradient in~\eqref{eq:postgap} is evaluated at $z_{i,k}$, so we include block $i$ itself when bounding the change in the gradient. By~\eqref{eq:productnormalization} and the disjointness of block coordinates,
 \begin{equation}
-\|x^k-y_{i,k}\|_2^2
-\le\frac{4m}{\delta^2}\sum_{j>i}\|q_{j,k}\|_2^2
+\|x^k-z_{i,k}\|_2^2
+\le\frac{4m}{\delta^2}\sum_{j\ge i}\|q_{j,k}\|_2^2
 \le\frac{4m}{\delta^2}S_k.
 \end{equation}
 Smoothness and~\eqref{eq:postgap} therefore show that the block-$i$ endpoint gap is at most
@@ -574,6 +610,75 @@ Smoothness and~\eqref{eq:postgap} therefore show that the block-$i$ endpoint gap
 \|q_{i,k}\|_2+\frac{2\sqrt{2m}L}{\delta}\sqrt{S_k}.
 \end{equation}
 Summing over blocks and using $\sum_i\|q_{i,k}\|_2\le\sqrt{nS_k}$ proves~\eqref{eq:endpointtransfer}. Among the first $K$ cycles,~\eqref{eq:productsquarepath} supplies one with $S_k\le Q/K$, proving the finite-time claim. It also implies $S_k\to0$, which proves convergence of the actual cycle-end gaps.
+
+\section{Proof of Theorem~\ref{thm:async}}
+\label{app:async}
+Fix any finite prefix and let $A_*$ be the sum of the forward gains computed with the received utilities. Let $q_{i,t}$ be the block state increments, zero for inactive blocks, and $a_t=\|x^{t+1}-x^t\|_2$. By Theorem~\ref{thm:charge} each final block norm $R_{i,*}$ is at most $\|r_i^0\|_2+\sqrt m A_*$. For a transition between positive norms $R,R^+$, add and subtract $r/\|r^+\|_1$ in the difference of normalized states. By the conservation law,
+\[
+ \|x_i^+-x_i\|_2^2
+ \le\frac{4m_i\|q_i\|_2^2}{(R^+)^2}
+ \le4m_i\left(1-\frac{R^2}{(R^+)^2}\right)
+ \le8m_i\log(R^+/R).
+\]
+A block leaving zero spends at most two in squared movement once. Its final norm divided by its first positive norm is at most $1+\sqrt m A_*/\delta$, also true for a positive initialization. Blocks always at zero have no movement. Summing gives
+\[
+ S:=\sum_t a_t^2\le2n+8\sum_i m_i\log(1+\sqrt m A_*/\delta).
+\]
+
+The sum of the gains at one step is exactly $\langle\nabla f(x^{s_t}),x^{t+1}-x^t\rangle$. Joint smoothness gives
+\[
+ A_*\le\Delta_f+\frac L2 S+L\sum_t a_t\sum_{j=s_t}^{t-1}a_j
+ \le\Delta_f+CS .
+\]
+The last inequality uses $2a_ta_j\le a_t^2+a_j^2$ with at most $d$ neighbors on either side. Set $z=A_*/U$ and $p=\sqrt m U/\delta$. Then $z\le1+\log(1+pz)\le1+\log(1+p)+z/2$, since $\log\max(1,z)\le z/2$. Thus $A_*\le J$ and $S\le V$. Norm monotonicity with the squared increment bound in Lemma~\ref{lem:identity} gives $\sum_{t,i}\|q_{i,t}\|_2^2\le\sum_iR_{i,*}^2\le Z$. These bounds hold on every prefix.
+
+For each $i,t$ take the first activation $u$ of $i$ at or after $t$, so $u<t+b$ and $x_i^u=x_i^t$. Its gap against the received gradient is at most $\|q_{i,u}\|_2$ since a maximizing action has nonnegative instantaneous regret and is never clipped. The simplex gap is $\sqrt2$-Lipschitz in that vector. Thus the block gap at $x^t$ is at most
+\[
+ \|q_{i,u}\|_2+\sqrt2 L\sum_{j=\max(0,t-d)}^{t+b-1} a_j .
+\]
+Square the sum over blocks using Cauchy--Schwarz and $(x+y)^2\le2x^2+2y^2$. Each activation serves at most $b$ starting times and each movement occurs in at most $b+d$ windows, each of length at most $b+d$. This gives the stated bound. With fresh simultaneous updates the gradient error is zero, so $\Gap_\Pi(x^t)^2\le n\sum_i\|q_{i,t}\|_2^2$ directly.
+
+
+\section{Proof of Theorem~\ref{thm:clock}}\label{app:clock}
+
+Write $x,y\in[0,1]$ for the probabilities of the first action in two binary blocks. We use objectives depending only on these first coordinates, so the partial derivatives are the utility differences. We first prescribe a path and then realize its gradients by one time-independent smooth function. A round updates both blocks simultaneously or updates $y$ followed by $x$.
+
+\paragraph{The moving block.}
+Use $k$ phases. In odd phases give $y$ utility difference $+1$ and in even phases give it $-1$. A phase ends on the first update bringing the probability of the currently favored action to at least $2/3$. Thus before every round the gap of this block is greater than $1/3$. The first phase takes one round and every subsequent phase starts with favored probability at most $1/3$.
+
+Within a phase the forward gains telescope to at most one. Thus by \eqref{eq:sharpcharge} the state norm of this block is at most $k$ throughout. To check that each phase ends, write $p$ for its current favored probability and $s$ for the state's one-norm. The favored score increases by $1-p$, and the other score cannot increase. Hence the new probability exceeds the old by at least
+\[
+ \frac{(1-p)^2}{s+1-p}\ge\frac{1}{9(\sqrt2 k+1)}
+\]
+for positive states before stopping, with the first update from zero moving by $1/2$. In particular the $y$ coordinates sampled within each phase, either just before or just after each update, are separated by at least $1/(30k)$.
+
+Conversely, at each of these updates the squared state norm grows by at least $1/9$ by Lemma~\ref{lem:identity}, since the favorable increment is never clipped. At update number $t$ counting from one, the new norm is at least $\sqrt t/3$. The state changes by at most $\sqrt2$, so normalization bounds the probability change by $C/\sqrt t$, including the first update. If the $k$ phases take $N$ rounds, their total variation in $y$ is at least $(k-1)/3$ and at most $C\sum_{t=1}^N t^{-1/2}\le 2C\sqrt N$. This proves $N\ge c k^2$.
+
+\paragraph{The switching block.}
+During phase $j$ hold $x$ at $p_j$, where $p_1=1/2$, $p_2=1$ and
+\[
+ p_j=\begin{cases}
+ 1/4+j/(20k)&j\ge3\text{ odd},\\
+ 3/4+j/(20k)&j\ge4\text{ even}.
+ \end{cases}
+\]
+Use utility difference zero except at the last round of phases $j<k$, where we move to $p_{j+1}$. The first difference $2e^{-10k}$ creates state $(e^{-10k},0)$, giving exactly the claimed $\delta$, as the first $y$ norm is $1/2$.
+
+From positive state $s(p,1-p)$ the difference
+\[
+ h=\frac{s(q-p)}{p q+(1-p)(1-q)}
+\]
+moves the probability to $q$. Indeed adding $h(1-p,-p)$ gives a positive multiple of $(q,1-q)$, as seen by taking its inner product with $(p,1-p)$. For our transitions from $j\ge2$ the denominator is at least $1/5$, so $|h|\le5s$ and the new one-norm is at most $6s$. All prescribed differences are therefore bounded by $6^k e^{-10k}$ in magnitude.
+
+\paragraph{Realization by a smooth objective.}
+Fix a smooth $u$ equal to $1$ on a neighborhood of $[1/4,1/2]$ and $-1$ on a neighborhood of $[3/4,1]$. Start with $u(x)y$. At every prescribed profile its $y$ derivative is the desired sign and its $x$ derivative vanishes.
+
+The $x$ gradient evaluation sites are $(p_j,y)$ with $y$ taken before the round for parallel play and just after the $y$ update for cyclic play. These sites are pairwise separated by at least $1/(30k)$, by the within-phase estimate and the separation of the $p_j$. At each switching site $z=(p_j,y_z)$ with prescribed difference $h_z$, add the function
+\[
+ h_z(x-p_j)\,\psi\left(((x,y)-z)/r\right),
+ \qquad r=1/(100k),
+\]
+where $\psi$ is a fixed smooth bump supported in the unit ball and equal to one near zero. Its $x$ derivative is $h_z$ at the center and zero at every other $x$ evaluation site. Its $y$ derivative vanishes along $x=p_j$ and its support misses all other phase lines, so all $y$ updates are preserved. Induction realizes the prescribed trajectory. The supports are disjoint and each bump has supremum norm $O(|h_z|r)$ and Hessian norm $O(|h_z|/r)$. Both are uniformly bounded, as required.
 
 \section{Ordinary alternating RM+}
 \label{app:nonlazy}
