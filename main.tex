@@ -27,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-Regret matching+ (RM+) is parameter free, scale invariant, and central to large game solving, but its only general individual-regret guarantee grows as $\sqrt{T}$. A recent ICLR result used this envelope to prove that lazy RM+ reaches an $\epsilon$-stationary point of a smooth objective over a product of simplices in $O(\epsilon^{-4})$ iterations, or $O(\epsilon^{-8})$ from the standard zero initialization. We give an exact one-step conservation law for RM+. It states that forward utility gain pays for both squared state motion and growth of the regret-state norm. Norm growth is at most $\sqrt{m-1}$ times forward gain for $m$ actions, and the coefficient is sharp. This yields four results for unmodified RM+. Its regret on any utility path is controlled by centered temporal variation. Its regret is uniformly bounded under alternating play in every finite exact potential game, with an explicit state bound and summable squared activation gaps. Both certified lazy and ordinary cyclic play attain an $\epsilon^{-2}$ exponent. On any smooth, possibly nonconcave simplex objective, RM+ finds an $\epsilon$-KKT point in $O(\epsilon^{-2})$ iterations. Most broadly, for a smooth objective over an arbitrary product of simplices, RM+ with cyclic, simultaneous or bounded-delay updates attains the same $O(\epsilon^{-2})$ exponent from arbitrary initialization, with an explicit trajectory-dependent constant. The squared logarithmic dependence of the gap budget on the inverse first positive norm is necessary even for two binary blocks initialized at zero. Complete proofs cover zero states, sharpness, common-profile stationarity, and robust gain dominance. Oracle-normalized diagnostics compare RM+ with predictive and smooth extra-gradient variants on graphical potential games and dense nonconvex objectives.
+Regret matching+ (RM+) is parameter free, scale invariant, and central to large game solving, but its only general individual-regret guarantee grows as $\sqrt{T}$. A recent ICLR result used this envelope to prove that lazy RM+ reaches an $\epsilon$-stationary point of a smooth objective over a product of simplices in $O(\epsilon^{-4})$ iterations, or $O(\epsilon^{-8})$ from the standard zero initialization. We give an exact one-step conservation law for RM+. It states that forward utility gain pays for both squared state motion and growth of the regret-state norm. Norm growth is at most $\sqrt{m-1}$ times forward gain for $m$ actions, and the coefficient is sharp. This yields several results for unmodified RM+. Its regret on any utility path is controlled by centered temporal variation. Its regret is uniformly bounded under alternating play in every finite exact potential game, with an explicit state bound and summable squared activation gaps. Both certified lazy and ordinary cyclic play attain an $\epsilon^{-2}$ exponent. On any smooth, possibly nonconcave simplex objective, RM+ finds an $\epsilon$-KKT point in $O(\epsilon^{-2})$ iterations. Most broadly, for a smooth objective over an arbitrary product of simplices, RM+ with cyclic, simultaneous or bounded-delay updates attains the same $O(\epsilon^{-2})$ exponent from arbitrary initialization, with an explicit trajectory-dependent constant. The squared logarithmic dependence of the gap budget on the inverse first positive norm is necessary even for two binary blocks initialized at zero. Complete proofs cover zero states, sharpness, common-profile stationarity, and robust gain dominance. For bounded unbiased stochastic gradients we obtain an $O(T^{-1/2})$ average squared gap on one simplex and under a noise condition on products. Oracle-normalized diagnostics compare RM+ with predictive and smooth extra-gradient variants on graphical potential games and dense nonconvex objectives.
 \end{abstract}
 
 \section{Introduction}
@@ -72,14 +72,14 @@ The main obstacle on a product of simplices is that low-state block updates may 
 \end{equation}
 with all constants explicit. Thus the $\epsilon$ exponent improves from four to two under prescribed large initialization and from eight to two under zero initialization.
 
-Table~\ref{tab:summary} summarizes the changes. A second analysis covers simultaneous updates and stale gradients and reduces the dependence on small positive state norms to logarithmic.
+Table~\ref{tab:summary} gives the main comparisons. For smooth products the first argument isolates the role of objective decreases. The sharper guarantee in Theorem~\ref{thm:async} covers simultaneous updates and stale gradients. The squared logarithmic dependence on small positive state norms can be necessary even on two binary simplices, by Theorem~\ref{thm:clock}. Under bounded unbiased stochastic gradients the expected average squared gap is $O(T^{-1/2})$ on one simplex and on products under the block noise condition of Theorem~\ref{thm:stoch}.
 
 \begin{table}[t]
 \centering
 \small
 \begin{tabular}{@{}lll@{}}
 \toprule
-Setting & Previous guarantee & This work \\
+Setting & Baseline & This work \\
 \midrule
 Favorable online utilities & $O(\sqrt{mT})$ & $O(\sqrt m\,V_T)$ \\
 Alternating exact potential game & $O(\sqrt{mT})$ regret & $O(\sqrt m\,\Delta_\Phi)$ regret \\
@@ -88,13 +88,16 @@ Ordinary cyclic potential play & $O(\epsilon^{-4})$ sweeps & $O(\delta^{-2}\epsi
 Smooth objective, one simplex & $O(\epsilon^{-4})$ iterations & $O(\epsilon^{-2})$ iterations \\
 Smooth product, large initialization & $O(\epsilon^{-4})$ cycles & $O(\epsilon^{-2})$ cycles \\
 Smooth product, zero initialization & $O(\epsilon^{-8})$ cycles & $O_\delta(\epsilon^{-2})$ cycles \\
+Simultaneous or delayed smooth updates & & Theorem~\ref{thm:async} \\
+Small initial states, lower bound & & Theorem~\ref{thm:clock} \\
+Unbiased stochastic feedback & & Theorem~\ref{thm:stoch} \\
 \bottomrule
 \end{tabular}
-\caption{Consequences for unmodified RM+. Here $V_T$ is centered temporal variation, $\Delta_\Phi$ is potential range, and $\delta$ is the first-positive-state quantity defined below. The displayed rates suppress dimension, range, smoothness, and initialization constants. Previous optimization and potential-game rates are from \citet{Anagnostides26:Convergence}.}
+\caption{Consequences for unmodified RM+. Here $V_T$ is centered temporal variation, $\Delta_\Phi$ is potential range, and $\delta$ is the first-positive-state quantity defined below. The displayed rates suppress dimension, range, smoothness, and initialization constants. Baselines for optimization and potential games use the comparison with \citet{Anagnostides26:Convergence}.}
 \label{tab:summary}
 \end{table}
 
-\paragraph{Contributions.} We establish the exact identity~\eqref{eq:identity-intro}, the sharp charge~\eqref{eq:charge-intro}, and a matching construction. We derive a variation-adaptive regret theorem for vanilla RM+. We prove constant regret and summable activation gaps in alternating exact potential games, a certified $O(\epsilon^{-2})$ lazy rate, and an $O(\delta^{-2}\epsilon^{-2})$ ordinary cyclic rate. For smooth nonconvex optimization, we prove $O(\epsilon^{-2})$ KKT rates both on one simplex and, through a new low-state loss budget, on arbitrary products under cyclic, simultaneous and bounded-delay block updates. The proofs are deterministic and preserve the parameter-free, scale-invariant update.
+\paragraph{Contributions.} We establish the exact identity~\eqref{eq:identity-intro}, the sharp charge~\eqref{eq:charge-intro}, and a matching construction. We derive a variation-adaptive regret theorem for vanilla RM+. We prove constant regret and summable activation gaps in alternating exact potential games, a certified $O(\epsilon^{-2})$ lazy rate, and an $O(\delta^{-2}\epsilon^{-2})$ ordinary cyclic rate. For smooth nonconvex optimization, we prove $O(\epsilon^{-2})$ KKT rates both on one simplex and, through a new low-state loss budget, on arbitrary products under cyclic, simultaneous and bounded-delay block updates. The deterministic results preserve the parameter-free, scale-invariant update.
 
 \paragraph{Related work.} RM and RM+ arise from Blackwell approachability and can be viewed as FTRL and Euclidean OMD on the positive orthant~\citep{Hart00:Simple,Farina21:Faster}. Predictive RM+ can be unstable, motivating restarted, clipped, smooth, and extra-gradient variants~\citep{Farina23:Regret,Cai25:Last,Meng25:Smooth}. \citet{Zhang25:Scale} obtain constant regret under a weighted Minty condition for their modified extra-gradient IREG-PRM+ algorithm. \citet{Meng26:Faster} modify smooth predictive RM+ through adaptive regret domains. In contrast, our results concern vanilla nonpredictive RM+ and use favorable realized forward gain rather than an RVU inequality. \citet{Dorazio21:Optimistic} give prediction-sensitive Lagrangian-hedging bounds, including a path-length result for an optimistic RM+ variant on a fixed smooth loss. Variation-dependent regret more broadly has a long history in online learning~\citep{Hazan10:Variation,Chiang12:Gradual}. Those results design regularized-leader or modified gradient and multiplicative-weight methods around gradual variation. Our centered temporal-variation result changes neither RM+ nor its feedback.
 
@@ -446,10 +449,13 @@ cycles. Moreover, the Nash gap of the actual cycle-end iterates tends to zero.
 
 The $\delta$ dependence comes only from converting state motion into strategy motion. The phased lazy procedure avoids it and has an observable stopping certificate. The ordinary result instead analyzes the unchanged always-update dynamics.
 
+\paragraph{Stochastic feedback.}
+Theorem~\ref{thm:stoch} in Appendix~\ref{app:stoch} also covers simultaneous RM+ with bounded conditionally unbiased gradients. The expected average squared gap is $O(T^{-1/2})$ on one simplex, or on products if every block has a uniform positive lower bound on the conditional second moment of its positive centered utility. For general products with positive initial norms the bound is $O(T^{-1/4}\sqrt{\log(2T)})$. The main difficulty is clipping bias. We compare to a predictable maximizer of a penalized objective, with the penalty on each block tied to its current regret norm. This makes clipping favorable to the comparison before taking expectations.
+
 \section{Empirical diagnostics}
 \label{sec:experiments}
 
-Figure~\ref{fig:diagnostics} tests the bounded-state mechanism and compares with adjacent algorithms. All panels use 16 fixed-seed instances. The first repeats the direct theorem diagnostic on random three-player, six-action identical-interest games. The middle uses 12-player, eight-action graphical exact-potential games with random unary and pairwise factors on average-degree-four graphs. The last uses dense 48-action smooth nonconvex objectives with quadratic and trigonometric interactions. We compare parameter-free RM+ with predictive RM+ (PRM+)~\citep{Farina21:Faster}, smooth extra-gradient RM+ (SExRM+)~\citep{Farina23:Regret}, and projected gradient ascent (PGA). SExRM+ receives the best final-gap fixed step from a three-point grid for each instance, and PGA receives $1/L$. Horizontal axes count utility-vector or gradient evaluations, so SExRM+'s two oracle calls per update are charged. Curves are medians, bands cover the 10th to 90th percentiles, and the displayed metric is the best gap so far. PRM+ leads on the graphical games. On the dense simplex objectives the RM+ and projected gradient curves are close, despite RM+ requiring no step-size choice. These diagnostics illustrate, but do not prove, that the self-bounded unmodified trajectory remains practically relevant. Appendix~\ref{app:numerics} gives the generators and tuning protocol.
+Figure~\ref{fig:diagnostics} tests the bounded-state mechanism and compares with adjacent algorithms. All panels use 16 fixed-seed instances. The first repeats the direct theorem diagnostic on random three-player, six-action identical-interest games. The middle uses 12-player, eight-action graphical exact-potential games with random unary and pairwise factors on average-degree-four graphs. The last uses dense 48-action smooth nonconvex objectives with quadratic and trigonometric interactions. We compare parameter-free RM+ with predictive RM+ (PRM+)~\citep{Farina21:Faster}, smooth extra-gradient RM+ (SExRM+)~\citep{Farina23:Regret}, and projected gradient ascent (PGA). SExRM+ receives the best final-gap fixed step from a three-point grid for each instance, and PGA receives $1/L$. The two SExRM+ stages share one utility vector in a graphical game because opponents remain fixed during a player update. On the simplex they use two gradient evaluations. We charge these costs on the horizontal axes. Curves are medians, bands cover the 10th to 90th percentiles, and the displayed metric is the best gap so far. PRM+ leads on the graphical games. On the dense simplex objectives the RM+ and projected gradient curves are close, despite RM+ requiring no step-size choice. These diagnostics illustrate, but do not prove, that the self-bounded unmodified trajectory remains practically relevant. Appendix~\ref{app:numerics} gives the generators and tuning protocol.
 
 \begin{figure}[h]
 \centering
@@ -469,7 +475,7 @@ The two-block construction in Theorem~\ref{thm:clock} separates the product resu
 
 Theorem~\ref{thm:async} uses joint smoothness, allowing simultaneous updates without decomposing the objective change into unilateral changes. Its constant depends on the smallest first-positive state norm $\delta$, which can be arbitrarily small, although the one-simplex theorem is $\delta$-free. RM without per-round truncation also lacks the orthant identity. These boundaries agree with known instability outside potential structure~\citep{Farina23:Regret,Cai25:Last,Anagnostides26:Convergence}.
 
-Appendix~\ref{app:robust} extends the charge to approximate potentials and perturbed ascent paths. Stochastic and bandit feedback remain open for RM+ because noise can make realized forward charge signed. Calibrated stochastic Frank--Wolfe methods provide complementary equilibrium and regret guarantees under bandit feedback~\citep{Dong24:Markov}.
+Appendix~\ref{app:robust} extends the charge to approximate potentials and perturbed ascent paths. Appendix~\ref{app:stoch} handles bounded unbiased stochastic gradients using a different potential. Bandit feedback with unbounded importance weights is outside this analysis. Calibrated stochastic Frank--Wolfe methods provide complementary equilibrium and regret guarantees under bandit feedback~\citep{Dong24:Markov}.
 
 \paragraph{Reproducibility statement.} The appendix proves all edge cases. The supplement contains fixed-seed experiments and independent audits of the identity, sharpness, smooth ascent, and cyclic product proof. Appendix~\ref{app:numerics} records protocols and tolerances.
 
@@ -735,6 +741,68 @@ Sum the assumed inequalities and apply Theorem~\ref{thm:charge}.
 \end{proof}
 
 For example, if unilateral utility improvement differs from the increment of an approximate potential by at most $\zeta_t$ at activation $t$, take $e_t=\zeta_t$. Bounded cumulative approximation error preserves constant regret. A uniform per-update error $\zeta$ yields $O(1+\zeta T)$ regret, so average regret approaches an $O(\zeta)$ floor. This statement deliberately measures realized mixed deviations. Translating a particular pure-deviation definition of approximate potential into $\zeta_t$ may introduce an additional constant.
+
+\section{Unbiased stochastic feedback}
+\label{app:stoch}
+
+Use the smooth product setting of Theorem~\ref{thm:async} with fresh simultaneous updates. Write $x_i$ for the current strategy, $r_i$ for its state, $R_i=\|r_i\|_2$, and $z_i=x_i/\|x_i\|_2$, so $r_i=R_i z_i$ even at the origin. A superscript $+$ denotes the next state. Let $\widehat g_i$ denote the centered observed utility vector. Assume conditionally on the history that
+\[
+ \E_t\widehat g_i=g_i=\nabla_i f(x)-\langle x_i,\nabla_i f(x)\rangle\one,\qquad \|\widehat g_i\|_2\le M .
+\]
+The errors may be dependent across blocks. Write $G_i=\max_a g_{i,a}$ and $G_*=\sum_i G_i=\Gap_\Pi(x)$. Constants below may depend on the dimensions, initial norms, smoothness, objective range and $M$.
+
+\begin{theorem}[Stochastic RM+]\label{thm:stoch}
+For one simplex and arbitrary initialization, $\E\sum_{t=1}^T G_{*,t}^2=O(\sqrt T)$. The same holds on products from arbitrary initialization if $\E_t\|\pos{\widehat g_i}\|_2^2\ge\nu>0$ for every block, with the constant also depending on $\nu$. Without this condition, on products with fixed positive initial norms,
+\[
+ T^{-1}\E\sum_{t=1}^T G_{*,t}^2=O(T^{-1/4}\sqrt{\log(2T)}).
+\]
+All three bounds also hold with probability $1-\alpha$ with the right sides multiplied by $1+\log(1/\alpha)$. No horizon, noise level or smoothness parameter enters the update.
+\end{theorem}
+
+The noise condition can be enforced if desired. After receiving the feedback, add an independent fair sign times $4(M+1)e_1$ to each block's utility before centering. Either $1-x_{i,1}$ or $x_{i,1}$ is at least $1/2$, so one of the two signs creates a positive coordinate of size at least one. This gives the faster rate with bounded unbiased feedback using the same number of oracle calls. The perturbation is optional and uses a bound on the observations.
+
+\paragraph{The envelope.}
+Translate $f$ to have minimum zero. Let $B\ge0$ be a predictable nondecreasing scale, $H_i=\max(B,R_i)$, and
+\[
+ d_i(y_i)=\|y_i\|_2-\langle z_i,y_i\rangle,\qquad
+ \Psi=\max_{y\in\mathcal X}\left\{B f(y)-A\sum_i H_i d_i(y_i)\right\}.
+\]
+Here $A$ is a sufficiently large constant. The identity
+$d_i(y_i)=\frac12\|y_i\|_2\|y_i/\|y_i\|_2-z_i\|_2^2$
+gives $c\|y_i-x_i\|_2^2\le d_i(y_i)\le C\|y_i-x_i\|_2^2$ since normalization and its inverse on the nonnegative unit sphere are Lipschitz with dimension-dependent constants. In particular $0\le\Psi\le B\Delta_f$.
+
+For $B>0$ take a measurable maximizing $y$. Testing the maximum at $x$ with block $i$ moved a fraction $\theta_i=\kappa B G_i/H_i$ toward a best action gives
+\[
+ \Psi-Bf(x)\ge\sum_i[B\theta_i G_i-(BL+2AC H_i)\theta_i^2]\ge c' B\sum_i(B/H_i) G_i^2
+\]
+for small fixed $\kappa>0$, by joint smoothness and $G_i\le M$. On the other hand smoothness from above at $y$ relative to $x$ gives
+\[
+ \sum_i\langle g_i,y_i\rangle\ge c'\sum_i (B/H_i)G_i^2+\sum_i\|y_i-x_i\|_2^2
+\]
+by taking $Ac\ge 1+L/2$. The case $B=0$ is used only for one block with $R=0$. Choose a best action for $y$ then, interpreting $B/H=1$. The last bound holds with only the gap term, since $G\ge G^2/(1+M)$.
+
+\paragraph{One step.}
+Evaluate the next maximum at the old $y$. Since $d_i^+\le 2$, $B^+\ge B$ and $f\ge0$,
+\[
+ \frac{\Psi^+-\Psi}{A}\ge\sum_i H_i\langle z_i^+-z_i,y_i\rangle-2\sum_i(H_i^+-H_i).
+\]
+The coefficient $R_i$ in this expression pays for the stochastic comparison. Indeed $R_i(z_i^+-z_i)=r_i^+-r_i-(R_i^+-R_i)z_i^+$ and $r_i^+-r_i\ge\widehat g_i$ coordinatewise. The excess coefficient $(B-R_i)_+$ can be treated separately. Write $u_i=\|z_i^+-z_i\|_2$. Since $\langle z_i^+-z_i,x_i\rangle=-\|x_i\|_2 u_i^2/2$,
+\[
+ (B-R_i)_+\langle z_i^+-z_i,y_i\rangle
+ \ge-\tfrac12\|y_i-x_i\|_2^2-\tfrac12(B+B^2)u_i^2
+\]
+when $B>R_i$. Otherwise there is no charge. Combining and telescoping on any interval $I$ of at most $T$ rounds gives
+\[
+ \sum_{t\in I}\sum_i(B_t/H_{i,t})G_{i,t}^2
+ \le C_1\left(B_{\rm end}+\sum_i R_{i,{\rm end}}+
+ \sum_{t\in I}\sum_{i:R_i<B}(B+B^2)u_i^2+\sum_{t\in I} Z_t\right),
+\]
+where the end refers to the state after the interval and $Z_t=\sum_i\langle g_i-\widehat g_i,y_i\rangle$ is a bounded martingale difference. The norms are nondecreasing, and projection gives $(R_i^+)^2\le R_i^2+M^2$ by centering. Thus all norms are $O(\sqrt T)$ through round $T$.
+
+\paragraph{Choosing the scale for analysis.}
+For one block take $B=R$, so the movement cost vanishes and the gap weight is one. For the general positive-initialization bound take constant $B=\max(1,T^{1/4}/\sqrt{\log(2T)})$. By Lemma~\ref{lem:identity}, $u_i^2\le 4\|r_i^+-r_i\|_2^2/(R_i^+)^2\le8\log(R_i^+/R_i)$. Hence total movement cost is $O(B^2\log(2T))$ while each gap weight is at least a constant times $B/\sqrt T$. In both cases use $G_*^2\le n\sum_i G_i^2$ and take expectations or apply Azuma's inequality to the noise sum.
+
+Finally suppose the conditional lower bound $\nu$ holds. By Lemma~\ref{lem:identity}, $(R_i^+)^2-R_i^2\ge\|r_i^+-r_i\|_2^2\ge\|\pos{\widehat g_i}\|_2^2$. On each dyadic interval $[s,2s)$ truncated at $T$, $s\ge2$, choose constant $B=\sqrt{\nu s/4}$. Except on an event of probability $O(e^{-c_2s})$, every starting norm exceeds or equals $B$ by Azuma's inequality on the preceding $s-1$ observations. On this good event the movement cost vanishes and all gap weights are bounded below by a constant. Since the event is measurable at the interval start, the expected contribution is $O(\sqrt s)$ including the trivial $O(s)$ bound on the bad event weighted by its probability. Summing proves the expectation claim. For the tail bound it suffices to take $v\ge1$ and bound each interval by $C_3v\sqrt s$ except with probability $O(e^{-c_3 v^2})$. To avoid a union cost, replace $v$ on each interval by $v+\sqrt{\log(2T/s)}$ times a sufficiently large constant. If this exceeds $\sqrt s$, use the trivial bound. Otherwise use the good event and Azuma for the interval noise. Summing the geometric costs and failure probabilities proves the claimed bound, including the first round by increasing the constant.
 
 \section{Numerical proof audits}
 \label{app:numerics}
